@@ -1,5 +1,7 @@
 # Strike Arena
 
+**在线试玩：https://szluyu99.github.io/strike-arena/**（需要键盘，桌面浏览器打开）
+
 一个五分钟能打完的像素动作小游戏，用 [patch-gg/pixelfx](https://github.com/patch-gg/pixelfx) 做全部特效。
 
 做它的目的不是再写一个游戏，而是回答「这个库到底怎么接进一个真项目」：分层、换色、冻帧、光缓冲这些东西，在特效播放器里看不出来，只有在有角色、有命中、有节奏的场景里才成立。
