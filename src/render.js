@@ -408,7 +408,13 @@ export function createRenderer(out) {
     }
     // Costume silhouettes are anchored to bones, not to a particular hand or weapon.
     const piece = (joint, points, color) => p.poly(points.map(([x,y]) => [SX(j[joint][0]+x), SY(j[joint][1]+y)]), hex(color));
-    if (skin.id === 'ronin') {
+    if (skin.id === 'wuxia') {
+      // wuxia silhouette: tied topknot, long scholar sleeves and a jade waist sash
+      piece('crown', [[-4,-3],[-2,-12],[2,-15],[5,-10],[4,-3]], '#172026');
+      piece('chest', [[-8,-8],[8,-8],[11,8],[4,12],[-8,8]], '#24483f');
+      at('neck', -7, 1, 14, 2, hex('#d9b66f'));
+      at('pelvis', -6, -1, 12, 3, hex('#7cc9b0'));
+    } else if (skin.id === 'ronin') {
       piece('crown', [[-16,2],[-2,-8],[3,-7],[14,1],[5,3],[-12,4]], '#685070');
       piece('crown', [[-16,2],[14,0],[12,2],[-13,4]], '#e4c4ae');
       at('head', -3, 0, 8, 3, hex('#33263e'));

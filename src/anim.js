@@ -290,6 +290,7 @@ export const TONES = {
   hero: { k: "#05060c", J: "#0e1630", A: "#bfe6ff", B: "#5f8fd6", C: "#34539a", D: "#1f3166", E: "#ffd35a", F: "#c48a28", G: "#7a5418", m: "#7af7ff" },
   ronin: { k: "#090611", J: "#1c1238", A: "#e8dcff", B: "#ad8ce6", C: "#704bb0", D: "#422a76", E: "#d39bff", F: "#8050bd", G: "#4a2a76", m: "#d39bff" },
   aegis: { k: "#100b05", J: "#30200b", A: "#fff0b0", B: "#d6a83e", C: "#926b1c", D: "#59400f", E: "#ffd84a", F: "#c1861e", G: "#754d0e", m: "#ffd84a" },
+  wuxia: { k: "#080d0d", J: "#172a2a", A: "#d6f1df", B: "#83b9a1", C: "#4d806f", D: "#2a5047", E: "#d9b66f", F: "#9b7643", G: "#61492e", m: "#9bd9c0" },
   grunt: { k: "#0f0e12", J: "#24242a", A: "#d9dccc", B: "#a9ad9a", C: "#7d8270", D: "#565b4c", E: "#6b5a44", F: "#4e412f", G: "#352d20", m: "#ff5a50" },
   brute: { k: "#120c0a", J: "#33201c", A: "#e8c8a6", B: "#bc9070", C: "#8c6a52", D: "#5e4838", E: "#7a4a2a", F: "#5a341c", G: "#3c2212", m: "#ffb03a" },
   // Duelists read as quick, rust-red raiders rather than falling back to the hero palette.

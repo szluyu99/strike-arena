@@ -56,11 +56,13 @@ export const HERO_SKINS = Object.freeze({
   nova: { id: "nova", name: "星辉剑士", tone: "hero", weapon: "arcblade", stance: "hero", cape: "#5a0f24", aura: "#2bb8ff", hair: "#f2f8ff", visor: "#7af7ff", accent: "#ffd84a" },
   ronin: { id: "ronin", name: "月影浪客", tone: "ronin", weapon: "moonblade", stance: "duelist", cape: "#24164d", aura: "#a56cff", hair: "#c9b7ff", visor: "#d39bff", accent: "#e6c2ff" },
   aegis: { id: "aegis", name: "曜金守卫", tone: "aegis", weapon: "sunhammer", stance: "brute", cape: "#62430b", aura: "#ffb52e", hair: "#ffe8a3", visor: "#ffd84a", accent: "#fff0a0" },
+  wuxia: { id: "wuxia", name: "江湖剑客", tone: "wuxia", weapon: "qingfeng", stance: "duelist", cape: "#152d29", aura: "#7cc9b0", hair: "#172026", visor: "#d6f1df", accent: "#d9b66f" },
 });
 export const WEAPONS = Object.freeze({
   arcblade: { id: "arcblade", name: "星弧刃", reach: 1, damage: 1, color: "#7af7ff", core: "#eaffff", length: 28, blunt: false },
   moonblade: { id: "moonblade", name: "月蚀刃", reach: 1.12, damage: 0.92, color: "#d39bff", core: "#fff1ff", length: 31, blunt: false },
   sunhammer: { id: "sunhammer", name: "曜金锤", reach: 0.92, damage: 1.28, color: "#ffd84a", core: "#fff8c2", length: 22, blunt: true },
+  qingfeng: { id: "qingfeng", name: "青锋剑", reach: 1.08, damage: 1.04, color: "#9bd9c0", core: "#effff3", length: 30, blunt: false },
 });
 const validSkin = (id) => HERO_SKINS[id] ? id : "nova";
 const validWeapon = (id) => WEAPONS[id] ? id : HERO_SKINS.nova.weapon;
