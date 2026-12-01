@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Strike Arena — a pixelfx demo</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div class="stage">
+  <canvas id="screen" aria-label="Strike Arena 横板剑术竞技场" aria-describedby="moves"></canvas>
+  <div id="pause-banner" role="status" aria-live="polite" hidden>已暂停　·　按 P / Esc 继续</div>
+</div>
+<div class="hint" id="moves"><strong id="combat-readout" aria-live="polite">等待出招</strong><br>
+<strong>地面</strong> J J J J 横斩→突刺→上挑(挑空)→终结斩 ｜ S+J 扫堂斩 ｜ 按住 J 松开 蓄力重斩<br>
+<strong>空中</strong> 空格 / W 起跳 J J 空斩→回旋空斩 ｜ S+J 下劈 ｜ <strong>冲刺</strong> K→J 突袭 ｜ I 冰环 ｜ R 重开<br>
+<span>推荐：J J J 上挑挑空 → 空格跳起追击 J J → S+J 下劈收尾</span></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #07060c;
+  overflow: hidden;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: #4a4263;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* a soft halo behind the screen, so the arena feels like it is lit from inside a box */
+.stage {
+  position: relative;
+  filter: drop-shadow(0 0 40px rgba(120, 80, 255, 0.18));
+}
+
+#pause-banner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #e8e4ff;
+  background: rgb(7 6 12 / 0.72);
+  border: 1px solid #4c3d75;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px #806cff;
+  pointer-events: none;
+}
+
+#pause-banner[hidden] { display: none; }
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1px solid #221d33;
+  pointer-events: none;
+}
+
+canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #0b0a10;
+  will-change: transform;
+}
+
+.hint {
+  color: #c8c0db;
+  text-align: center;
+  line-height: 1.65;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  user-select: none;
+}

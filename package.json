@@ -1,0 +1,13 @@
+{
+  "name": "strike-arena",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A five-minute pixel action arena built on patch-gg/pixelfx, showing how to wire the effect library into a real game.",
+  "scripts": {
+    "start": "node serve.mjs 8791",
+    "test": "node test/combo.mjs && node test/hero-contrast.mjs && node test/creatures.mjs && node test/feel.mjs && node test/sim.mjs && node test/look.mjs && node test/dom.mjs",
+    "shots": "node test/shots.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
