@@ -1,3 +1,4 @@
-// Demo game entrypoint. The reusable 2D side-scroller runtime lives in engine/src/game.js.
-// Keeping this thin adapter lets the demo own its content while the engine owns simulation rules.
-export * from "../engine/src/game.js";
+import { createGame as createRuntime } from "../engine/src/game.js";
+import { ARENA_CONTENT } from "../demo/content.js";
+export * from "../demo/content.js";
+export const createGame = (options = {}) => createRuntime({content: ARENA_CONTENT, ...options});

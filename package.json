@@ -6,7 +6,7 @@
   "description": "A five-minute pixel action arena built on patch-gg/pixelfx, showing how to wire the effect library into a real game.",
   "scripts": {
     "start": "node serve.mjs 8791",
-    "test": "node test/combo.mjs && node test/hero-contrast.mjs && node test/creatures.mjs && node test/feel.mjs && node test/sim.mjs && node test/look.mjs && node test/dom.mjs",
+    "test": "node test/entries.mjs && node test/level.mjs && node test/trail-play.mjs && node test/engine-contract.mjs && node test/combo.mjs && node test/hero-contrast.mjs && node test/creatures.mjs && node test/feel.mjs && node test/sim.mjs && node test/look.mjs && node test/dom.mjs",
     "shots": "node test/shots.mjs"
   },
   "engines": { "node": ">=18" }

@@ -1,6 +1,8 @@
 // Browser shell: canvas, input, the frame loop. Nothing game-specific lives here.
 
-import { createGame, W, H, HERO_SKINS, WEAPONS } from "./game.js";
+import { createSideScrollerEngine } from "../engine/src/index.js";
+import { ARENA_CONTENT } from "./content.js";
+import { W, H, HERO_SKINS, WEAPONS } from "./content.js";
 import { createRenderer } from "./render.js";
 
 const canvas = document.getElementById("screen");
@@ -10,7 +12,8 @@ canvas.height = H;
 const image = ctx.createImageData(W, H);
 const out = image.data;
 
-const game = createGame({ seed: 1337 });
+const runtime = createSideScrollerEngine({ seed: 1337, content: ARENA_CONTENT });
+const game = runtime.game;
 let loadoutReadout = "星辉剑士 · 星弧刃";
 const renderer = createRenderer(out);
 
@@ -130,7 +133,7 @@ function frame(now) {
   input.dash ||= dashPress;
   attackPresses = 0; dashPress = false;
   const t0 = performance.now();
-  const events = game.update(gdt, input);
+  const events = runtime.step(gdt, input);
   input.jumpPressed = false;
   for (const e of events) {
     if (e.type === 'slash') {

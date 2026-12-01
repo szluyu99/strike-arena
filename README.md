@@ -6,6 +6,12 @@
 
 做它的目的不是再写一个游戏，而是回答「这个库到底怎么接进一个真项目」：分层、换色、冻帧、光缓冲这些东西，在特效播放器里看不出来，只有在有角色、有命中、有节奏的场景里才成立。
 
+## 引擎与示例
+
+- [引擎 API 与接入示例](engine/README.md)：纯 JavaScript，可在 Node 中无画面运行。
+- [竞技场 Demo](https://szluyu99.github.io/strike-arena/demo/)：[内容配置](demo/content.js) 与 [输入、渲染接线](demo/main.js)。
+- [横版路线示例](https://szluyu99.github.io/strike-arena/examples/trail/)：演示跨屏移动、摄像机跟随与关卡终点。
+
 ## 跑起来
 
 ```bash

@@ -9,9 +9,9 @@
 // Poses are quantised to what the rig's cache rounds to (1° / 0.25px), so a walk cycle at 60fps lands on ~30 cached
 // renders instead of 60 near-duplicates. A cold pose render is ~2.7ms; a cached one is ~0.02ms.
 
-import { posed, STAND } from "../../vendor/pixelfx/src/core/rig.js";
-import { hex } from "../../vendor/pixelfx/src/core/color.js";
-import { DUMMY_PAL } from "../../vendor/pixelfx/src/core/actor.js";
+import { posed, STAND } from "../vendor/pixelfx/src/core/rig.js";
+import { hex } from "../vendor/pixelfx/src/core/color.js";
+import { DUMMY_PAL } from "../vendor/pixelfx/src/core/actor.js";
 
 const TAU = Math.PI * 2;
 

@@ -14,25 +14,25 @@ import {
   hex,
   mix,
   PAL,
-} from "../../vendor/pixelfx/src/core/index.js";
+} from "../vendor/pixelfx/src/core/index.js";
 
-import * as swordSlash from "../../vendor/pixelfx/src/fx/melee/sword-slash.js";
-import * as hitSpark from "../../vendor/pixelfx/src/fx/impacts/hit-spark.js";
-import * as plungeImpact from "../../vendor/pixelfx/src/fx/impacts/ground-slam.js";
-import * as bladeArc from "../../vendor/pixelfx/src/fx/melee/double-slash.js";
-import * as thrustFx from "../../vendor/pixelfx/src/fx/melee/thrust.js";
-import * as uppercutFx from "../../vendor/pixelfx/src/fx/melee/uppercut.js";
-import * as spinFx from "../../vendor/pixelfx/src/fx/melee/spin-slash.js";
-import * as cleaveFx from "../../vendor/pixelfx/src/fx/melee/heavy-cleave.js";
-import * as frostNova from "../../vendor/pixelfx/src/fx/ice/frost-nova.js";
-import * as explosion from "../../vendor/pixelfx/src/fx/explosions/small-explosion.js";
-import * as critNumber from "../../vendor/pixelfx/src/fx/ui/crit-number.js";
-import * as brazier from "../../vendor/pixelfx/src/fx/fire/brazier.js";
+import * as swordSlash from "../vendor/pixelfx/src/fx/melee/sword-slash.js";
+import * as hitSpark from "../vendor/pixelfx/src/fx/impacts/hit-spark.js";
+import * as plungeImpact from "../vendor/pixelfx/src/fx/impacts/ground-slam.js";
+import * as bladeArc from "../vendor/pixelfx/src/fx/melee/double-slash.js";
+import * as thrustFx from "../vendor/pixelfx/src/fx/melee/thrust.js";
+import * as uppercutFx from "../vendor/pixelfx/src/fx/melee/uppercut.js";
+import * as spinFx from "../vendor/pixelfx/src/fx/melee/spin-slash.js";
+import * as cleaveFx from "../vendor/pixelfx/src/fx/melee/heavy-cleave.js";
+import * as frostNova from "../vendor/pixelfx/src/fx/ice/frost-nova.js";
+import * as explosion from "../vendor/pixelfx/src/fx/explosions/small-explosion.js";
+import * as critNumber from "../vendor/pixelfx/src/fx/ui/crit-number.js";
+import * as brazier from "../vendor/pixelfx/src/fx/fire/brazier.js";
 
-import { W, H, FLOOR, HERO_SKINS, WEAPONS } from "./game.js";
-import { skeleton } from "../../vendor/pixelfx/src/core/rig.js";
+import { W, H, FLOOR, HERO_SKINS, WEAPONS } from "./content.js";
+import { skeleton } from "../vendor/pixelfx/src/core/rig.js";
 import { drawCreature, CREATURE_TOP } from "./creatures.js";
-import { STANCES, fighterPose, fighterPixels, bladeTip, toneMap } from "./animation.js";
+import { STANCES, fighterPose, fighterPixels, bladeTip, toneMap } from "./anim.js";
 
 const C = {
   ink: hex("#0b0a10"),

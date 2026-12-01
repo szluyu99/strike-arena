@@ -1,0 +1,12 @@
+import assert from "node:assert/strict";
+import { createLevel, cameraX, createCamera } from "../engine/src/level.js";
+const route = createLevel(["a", "b"]);
+assert.equal(route.state.level, "a");
+assert.equal(route.complete().level, "b");
+assert.equal(route.complete().completed, true);
+assert.equal(route.reset().level, "a");
+assert.equal(cameraX(500, 320, 1000), 340);
+assert.equal(cameraX(0, 320, 1000), 0);
+const cam = createCamera({ follow: 1 });
+assert.equal(cam.update(500, 320, 1000), 340);
+console.log("level helpers ok");

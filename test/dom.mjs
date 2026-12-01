@@ -116,6 +116,11 @@ key('keydown','KeyR'); key('keydown','KeyK'); key('keyup','KeyK'); step();
 key('keydown','KeyJ'); key('keyup','KeyJ'); step();
 ok(arena.game.state.player.attackVariant === 'dashcut', 'K tap into J starts dashcut');
 
+// The browser demo uses the full injected roster, not just the engine test pack.
+for (const [code, id] of [['Digit2','ronin'],['Digit3','aegis'],['Digit7','wuxia'],['Digit0','nova']]) {
+  key('keydown', code); step(); ok(arena.game.state.player.skinId === id, `demo equips ${id}`);
+}
+
 // R restarts
 arena.game.state.score = 500;
 key("keydown", "KeyR");

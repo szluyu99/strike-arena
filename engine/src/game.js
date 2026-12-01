@@ -38,44 +38,6 @@ const PLAYER = {
 
 // Every player attack in one place: timing, reach, damage, how far it carries the body, what it does to the target.
 // lift: knocks the target up (launcher); air: the move keeps the player hanging in the air.
-const MOVES = {
-  slash:    { dur: 0.18, hit: 0.06, dmg: 16, move: 8,  reach: 42, up: 30, name: "横斩" },
-  thrust:   { dur: 0.16, hit: 0.05, dmg: 20, move: 16, reach: 54, up: 22, name: "突刺" },
-  uppercut: { dur: 0.22, hit: 0.07, dmg: 25, move: 8,  reach: 40, up: 44, name: "上挑", launch: 150 },
-  finisher: { dur: 0.36, hit: 0.14, dmg: 38, move: 18, reach: 50, up: 34, name: "终结斩", stop: 0.08, shake: 4.5 },
-  sweep:    { dur: 0.24, hit: 0.08, dmg: 18, move: 4,  reach: 46, up: 18, name: "扫堂斩", back: true, trip: 0.9 },
-  charged:  { dur: 0.42, hit: 0.12, dmg: 55, move: 26, reach: 70, up: 40, name: "蓄力重斩", stop: 0.1, shake: 6 },
-  dashcut:  { dur: 0.16, hit: 0.04, dmg: 22, move: 16, reach: 48, up: 30, name: "冲刺突袭" },
-  airslash: { dur: 0.2,  hit: 0.06, dmg: 18, move: 4,  reach: 42, up: 46, name: "空斩", air: true },
-  aircross: { dur: 0.24, hit: 0.08, dmg: 24, move: 6,  reach: 46, up: 50, name: "回旋空斩", air: true, back: true },
-  downstrike:{ dur: 0.34, hit: 0.2, dmg: 28, move: 0,  reach: 42, up: 0,  name: "空中下劈" },
-};
-export { MOVES };
-
-export const HERO_SKINS = Object.freeze({
-  nova: { id: "nova", name: "星辉剑士", tone: "hero", weapon: "arcblade", stance: "hero", cape: "#5a0f24", aura: "#2bb8ff", hair: "#f2f8ff", visor: "#7af7ff", accent: "#ffd84a" },
-  ronin: { id: "ronin", name: "月影浪客", tone: "ronin", weapon: "moonblade", stance: "duelist", cape: "#24164d", aura: "#a56cff", hair: "#c9b7ff", visor: "#d39bff", accent: "#e6c2ff" },
-  aegis: { id: "aegis", name: "曜金守卫", tone: "aegis", weapon: "sunhammer", stance: "brute", cape: "#62430b", aura: "#ffb52e", hair: "#ffe8a3", visor: "#ffd84a", accent: "#fff0a0" },
-  wuxia: { id: "wuxia", name: "江湖剑客", tone: "wuxia", weapon: "qingfeng", stance: "duelist", cape: "#152d29", aura: "#7cc9b0", hair: "#172026", visor: "#d6f1df", accent: "#d9b66f" },
-});
-export const WEAPONS = Object.freeze({
-  arcblade: { id: "arcblade", name: "星弧刃", reach: 1, damage: 1, color: "#7af7ff", core: "#eaffff", length: 28, blunt: false },
-  moonblade: { id: "moonblade", name: "月蚀刃", reach: 1.12, damage: 0.92, color: "#d39bff", core: "#fff1ff", length: 31, blunt: false },
-  sunhammer: { id: "sunhammer", name: "曜金锤", reach: 0.92, damage: 1.28, color: "#ffd84a", core: "#fff8c2", length: 22, blunt: true },
-  qingfeng: { id: "qingfeng", name: "青锋剑", reach: 1.08, damage: 1.04, color: "#9bd9c0", core: "#effff3", length: 30, blunt: false },
-});
-const validSkin = (id) => HERO_SKINS[id] ? id : "nova";
-const validWeapon = (id) => WEAPONS[id] ? id : HERO_SKINS.nova.weapon;
-
-const KINDS = {
-  grunt: { hp: 34, speed: 37, damage: 7, reach: 18, cd: 1.1, windup: 0.3, pal: "bone", hover: 0, weight: 0.55 },
-  // In the side-scroller every baseline enemy has feet on the same platform. Wisp is visually magical, not a flying unit.
-  wisp: { hp: 20, speed: 54, damage: 5, reach: 16, cd: 0.9, windup: 0.22, pal: "arcane", hover: 0, weight: 0.3 },
-  brute: { hp: 86, speed: 25, damage: 14, reach: 22, cd: 1.5, windup: 0.45, pal: "blood", hover: 0, weight: 0.15 },
-  duelist: { hp: 28, speed: 72, damage: 10, reach: 25, cd: 0.78, windup: 0.18, pal: "ember", hover: 0, weight: 0.18 },
-  sentinel: { hp: 118, speed: 19, damage: 18, reach: 24, cd: 1.8, windup: 0.55, pal: "iron", hover: 0, weight: 0.08 },
-};
-
 // mulberry32: small, fast, deterministic. Same seed -> same run, which is what the test relies on.
 function rng(seed) {
   let a = seed >>> 0;
@@ -91,9 +53,22 @@ function rng(seed) {
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export function createGame(opts = {}) {
+  const content = opts.content;
+  if (!content?.moves?.slash || !Object.keys(content.enemies ?? {}).length || !Object.keys(content.skins ?? {}).length || !Object.keys(content.weapons ?? {}).length) throw new TypeError("Expected moves.slash, enemies, skins and weapons in content");
+  const moveSet = content.moves;
+  const kindSet = content.enemies;
+  const skinSet = content.skins;
+  const weaponSet = content.weapons;
+  const world = content.world ?? {};
+  const width = Number.isFinite(world.width) ? world.width : W;
+  const height = Number.isFinite(world.height) ? world.height : H;
+  const floor = Number.isFinite(world.floor) ? world.floor : FLOOR;
+  const spawnConfig = content.spawning ?? {};
+  const validSkinId = (id) => skinSet[id] ? id : Object.keys(skinSet)[0] ?? "nova";
+  const validWeaponId = (id, fallbackSkin) => weaponSet[id] ? id : (skinSet[fallbackSkin]?.weapon ?? Object.keys(weaponSet)[0]);
   let random = rng(opts.seed ?? 1337);
-  const skinId = validSkin(opts.skinId);
-  const weaponId = validWeapon(opts.weaponId ?? HERO_SKINS[skinId].weapon);
+  const skinId = validSkinId(opts.skinId);
+  const weaponId = validWeaponId(opts.weaponId, skinId);
   const g = {
     t: 0,
     seed: opts.seed ?? 1337,
@@ -109,8 +84,8 @@ export function createGame(opts = {}) {
     flash: 0,
     events: [],
     player: {
-      x: W / 2,
-      y: FLOOR,
+      x: width / 2,
+      y: floor,
       skinId,
       weaponId,
       facing: 1,
@@ -158,15 +133,15 @@ export function createGame(opts = {}) {
   const emit = (e) => g.events.push(e);
 
   function spawn(kind) {
-    const k = KINDS[kind];
+    const k = kindSet[kind] ?? kindSet.grunt ?? Object.values(kindSet)[0];
     const left = random() < 0.5;
     const hpScale = 1 + (g.wave - 1) * 0.28;
     const e = {
       id: g.nextId++,
       kind,
-      x: left ? -16 : W + 16,
+      x: left ? -16 : width + 16,
       // All current enemy archetypes are grounded side-scroller units.
-      y: FLOOR,
+      y: floor,
       hp: Math.round(k.hp * hpScale),
       maxHp: Math.round(k.hp * hpScale),
       speed: k.speed * (1 + (g.wave - 1) * 0.05),
@@ -187,11 +162,12 @@ export function createGame(opts = {}) {
   function pickKind() {
     const r = random();
     // tougher kinds show up later; before wave 2 there are no brutes
-    if (g.wave >= 3 && r < 0.08) return "sentinel";
-    if (g.wave >= 2 && r < 0.23) return "brute";
-    if (g.wave >= 2 && r < 0.42) return "duelist";
-    if (r < 0.62) return "wisp";
-    return "grunt";
+    const progression = spawnConfig.progression ?? {};
+    if (g.wave >= (progression.sentinelWave ?? 3) && r < (progression.sentinelChance ?? 0.08) && kindSet.sentinel) return "sentinel";
+    if (g.wave >= (progression.bruteWave ?? 2) && r < (progression.bruteChance ?? 0.23) && kindSet.brute) return "brute";
+    if (g.wave >= (progression.duelistWave ?? 2) && r < (progression.duelistChance ?? 0.42) && kindSet.duelist) return "duelist";
+    if (r < (progression.wispChance ?? 0.62) && kindSet.wisp) return "wisp";
+    return Object.keys(kindSet)[0] ?? "grunt";
   }
 
   function damageEnemy(e, dmg, crit, fromX) {
@@ -329,8 +305,8 @@ export function createGame(opts = {}) {
       p.knockV *= Math.exp(-12 * dt);
       if (Math.abs(p.knockV) < 4) p.knockV = 0;
     }
-    p.x = clamp(p.x, 14, W - 14);
-    p.y = clamp(p.y, FLOOR - 34, FLOOR);
+    p.x = clamp(p.x, 14, width - 14);
+    p.y = clamp(p.y, floor - 34, floor);
 
     if (input.dash && p.dashCd <= 0 && p.dashT <= 0 && p.stunT <= 0) {
       p.dashT = PLAYER.dashTime;
@@ -345,8 +321,8 @@ export function createGame(opts = {}) {
     const presses = p.stunT > 0 ? 0 : hasEdgeCount ? input.attackPressed : (input.attack && p.attackT <= 0 ? 1 : 0);
     if (p.stunT > 0) p.attackQueued = 0;
     const startMove = (name, step = 0) => {
-      const base = MOVES[name];
-      const weapon = WEAPONS[p.weaponId] ?? WEAPONS.arcblade;
+      const base = moveSet[name] ?? moveSet.slash ;
+      const weapon = weaponSet[p.weaponId] ?? weaponSet.arcblade ?? Object.values(weaponSet)[0];
       const m = { ...base, reach: base.reach * weapon.reach, dmg: Math.round(base.dmg * weapon.damage) };
       p.attackVariant = name; p.chainStep = step; p.attackDuration = m.dur; p.attackT = m.dur;
       p.attackCd = m.dur; p.hitDone = false; p.attackSeq++; p.attackQueued = Math.max(0, p.attackQueued - 1);
@@ -392,12 +368,12 @@ export function createGame(opts = {}) {
 
     if (p.attackT > 0) {
       p.attackT -= dt;
-      const m = MOVES[p.attackVariant];
+      const m = moveSet[p.attackVariant] ?? moveSet.slash ;
       const elapsed = m.dur - p.attackT;
       if (m.air && !p.grounded) p.vz = Math.max(p.vz, -20); // hang time during air cuts
       if (!p.hitDone && elapsed >= m.hit && p.attackVariant !== "downstrike") {
         p.hitDone = true;
-        p.x = clamp(p.x + p.facing * m.move, 14, W - 14);
+        p.x = clamp(p.x + p.facing * m.move, 14, width - 14);
         let landed = 0;
         for (const e of g.enemies) {
           if (e.dead) continue;
@@ -425,7 +401,8 @@ export function createGame(opts = {}) {
       p.plungeHit = true; p.hitDone = true; p.attackT = 0;
       g.shake = Math.max(g.shake, 5); g.hitStop = Math.max(g.hitStop, 0.06);
       emit({ type: "plungeImpact", x: p.x, y: p.y });
-      for (const e of g.enemies) if (!e.dead && Math.abs(e.x - p.x) <= MOVES.downstrike.reach) damageEnemy(e, MOVES.downstrike.dmg, false, p.x);
+      const plunge = moveSet.downstrike ?? moveSet.slash;
+      for (const e of g.enemies) if (!e.dead && Math.abs(e.x - p.x) <= plunge.reach) damageEnemy(e, plunge.dmg, false, p.x);
     }
 
     // ---- frost nova
@@ -468,7 +445,7 @@ export function createGame(opts = {}) {
       const dx = p.x - e.x;
       const dy = p.y - e.y;
       const dist = Math.hypot(dx, dy) || 1;
-      const reach = KINDS[e.kind].reach;
+      const reach = (kindSet[e.kind] ?? Object.values(kindSet)[0]).reach;
       e.facing = dx >= 0 ? 1 : -1;
 
       // Duelists feint with a quick burst; sentinels hold ground and hit harder.
@@ -478,20 +455,20 @@ export function createGame(opts = {}) {
         // Side-scroller rule: enemies close the gap on x only. Their y is a type-specific ground height.
         e.x += (dx / dist) * e.speed * slowK * dt;
         // Hard ground clamp: no baseline enemy may spawn or remain airborne.
-        e.y = FLOOR;
+        e.y = floor;
       }
 
       // the wind-up finished this step: if the player is still in reach, it connects. This has to run before a
       // new wind-up can start, otherwise an enemy that's already in reach restarts its wind-up forever and never hits.
       if (wasWind && e.wind <= 0) {
-        e.cd = KINDS[e.kind].cd;
+        e.cd = (kindSet[e.kind] ?? Object.values(kindSet)[0]).cd;
         if (dist <= reach + 8) hurtPlayer(e.damage, e.x);
       } else if (dist <= reach && e.cd <= 0 && e.wind <= 0) {
-        e.wind = KINDS[e.kind].windup; // telegraph before the hit lands
+        e.wind = (kindSet[e.kind] ?? Object.values(kindSet)[0]).windup; // telegraph before the hit lands
       }
 
-      e.x = clamp(e.x, -20, W + 20);
-      e.y = clamp(e.y, FLOOR - 30, FLOOR);
+      e.x = clamp(e.x, -20, width + 20);
+      e.y = clamp(e.y, floor - 30, floor);
     }
 
     // keep bodies from stacking into one sprite
@@ -512,11 +489,13 @@ export function createGame(opts = {}) {
     // ---- spawning
     const alive = g.enemies.length;
     g.spawnT -= dt;
-    if (g.spawnT <= 0 && alive < 14 && !g.over) {
+    const maxAlive = Number.isFinite(spawnConfig.maxAlive) ? spawnConfig.maxAlive : 14;
+    if (g.spawnT <= 0 && alive < maxAlive && !g.over) {
       // waves arrive in small packs, not one at a time, or the arena feels empty
       const pack = 1 + Math.min(2, Math.floor((g.wave - 1) / 2));
-      for (let i = 0; i < pack && g.enemies.length < 14; i++) spawn(pickKind());
-      g.spawnT = Math.max(0.5, 1.55 - g.wave * 0.08) * (0.8 + random() * 0.5);
+      for (let i = 0; i < pack && g.enemies.length < maxAlive; i++) spawn(pickKind());
+      const interval = Number.isFinite(spawnConfig.interval) ? spawnConfig.interval : Math.max(0.5, 1.55 - g.wave * 0.08);
+      g.spawnT = interval * (0.8 + random() * 0.5);
     }
 
     return g.events;
@@ -524,22 +503,25 @@ export function createGame(opts = {}) {
 
   function restart() {
     const seed = (g.seed * 7 + 13) >>> 0;
-    const fresh = createGame({ seed, skinId: g.player.skinId, weaponId: g.player.weaponId });
+    const fresh = createGame({ content, seed, skinId: g.player.skinId, weaponId: g.player.weaponId });
     Object.assign(g, fresh.state);
     random = rng(seed);
     return g;
   }
 
   // the arena should not open empty: two enemies are already walking in when the player arrives
-  const a = spawn("grunt"); a.x = W * 0.74; a.facing = -1;
-  const b = spawn("wisp"); b.x = W * 0.26; b.facing = 1;
+  const availableKinds = Object.keys(kindSet);
+  const firstKind = availableKinds[0] ?? "grunt";
+  const secondKind = availableKinds[1] ?? firstKind;
+  const a = spawn(firstKind); a.x = width * 0.74; a.facing = -1;
+  const b = spawn(secondKind); b.x = width * 0.26; b.facing = 1;
   g.spawnT = 1.2;
 
   function setLoadout(next = {}) {
-    g.player.skinId = validSkin(next.skinId ?? g.player.skinId);
+    g.player.skinId = validSkinId(next.skinId ?? g.player.skinId);
     // Changing a costume does not silently replace the user's equipped weapon.
-    g.player.weaponId = validWeapon(next.weaponId ?? g.player.weaponId);
+    g.player.weaponId = validWeaponId(next.weaponId ?? g.player.weaponId, g.player.skinId);
     return { skinId: g.player.skinId, weaponId: g.player.weaponId };
   }
-  return { state: g, update, restart, setLoadout, PLAYER, KINDS, HERO_SKINS, WEAPONS };
+  return { state: g, update, restart, setLoadout, PLAYER, KINDS: kindSet, HERO_SKINS: skinSet, WEAPONS: weaponSet, MOVES: moveSet, W: width, H: height, FLOOR: floor };
 }
