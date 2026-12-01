@@ -29,7 +29,7 @@ import * as explosion from "../vendor/pixelfx/src/fx/explosions/small-explosion.
 import * as critNumber from "../vendor/pixelfx/src/fx/ui/crit-number.js";
 import * as brazier from "../vendor/pixelfx/src/fx/fire/brazier.js";
 
-import { W, H, FLOOR } from "./game.js";
+import { W, H, FLOOR, HERO_SKINS, WEAPONS } from "./game.js";
 import { skeleton } from "../vendor/pixelfx/src/core/rig.js";
 import { drawCreature, CREATURE_TOP } from "./creatures.js";
 import { STANCES, fighterPose, fighterPixels, bladeTip, toneMap } from "./anim.js";
@@ -292,6 +292,10 @@ export function createRenderer(out) {
   function drawPlayer(p, s, dt, pm) {
     const pl = s.player;
     if (pl.dead) return;
+    const skin = HERO_SKINS[pl.skinId] ?? HERO_SKINS.nova;
+    const weapon = WEAPONS[pl.weaponId] ?? WEAPONS.arcblade;
+    const skinTone = toneMap(skin.tone);
+    const heroStance = STANCES[skin.stance ?? "hero"] ?? STANCES.hero;
     const a = animOf("player", 1);
     // the dash drops after-images: light, not paint, so they brighten the floor instead of muddying it
     for (const tr of s.trails) {
@@ -306,7 +310,7 @@ export function createRenderer(out) {
       }
     }
     const pose = stepAnim(a, s, {
-      stance: STANCES.hero,
+      stance: heroStance,
       vx: pm?.vx ?? 0,
       vy: pm?.vy ?? 0,
       // an attack is 0.22s of action; the swing clock is 1.0 over its action, mapped to the authored key poses
@@ -352,14 +356,14 @@ export function createRenderer(out) {
         right.push([SX(cx + w * 0.7), SY(cy + w * 0.45)]);
       }
       const poly = left.concat(right.reverse());
-      p.poly(poly, hex('#5a0f24'));
+      p.poly(poly, hex(skin.cape ?? '#5a0f24'));
       // lit inner fold and a gold hem along the bottom edge
       for (let i = 1; i < 10; i++) p.line(left[i][0], left[i][1], left[i + 1][0], left[i + 1][1], hex('#a3203f'));
       p.line(left[10][0], left[10][1], right[0][0], right[0][1], hex('#ffc94a'));
       p.line(left[9][0], left[9][1], left[10][0], left[10][1], hex('#ffc94a'));
     }
     // ---- a soft cyan aura behind him that breathes
-    p.glow(SX(j.chest[0]), SY(j.chest[1]), 22, hex('#2bb8ff'), 0.2 + 0.06 * Math.sin(s.t * 3));
+    p.glow(SX(j.chest[0]), SY(j.chest[1]), 22, hex(skin.aura ?? '#2bb8ff'), 0.2 + 0.06 * Math.sin(s.t * 3));
     // charging: a pulsing ring of light at the blade grows until the heavy cleave is ready, then flashes gold
     if (pl.chargeT > 0.08) {
       const ready = pl.chargeT >= 0.45, k = Math.min(1, pl.chargeT / 0.45);
@@ -368,7 +372,7 @@ export function createRenderer(out) {
       p.glow(cx, cy, rr + 4, ready ? hex('#ffd84a') : hex('#7ad6ff'), ready ? 0.9 : 0.5 * k);
       p.ring(cx, cy, rr, 1, ready ? hex('#fff6c4') : hex('#b8e8ff'), ready ? 1 : k);
     }
-    drawFighter(p, r, Math.round(pl.x), Math.round(pl.y - lift), face < 0, TONES.player, hurt ? hex("#ff9a8a") : 0, trail);
+    drawFighter(p, r, Math.round(pl.x), Math.round(pl.y - lift), face < 0, skinTone, hurt ? hex("#ff9a8a") : 0, trail);
     // ---- rim light: every outline pixel of the hero glows cyan, so he reads as lit while enemies stay flat and dark
     for (let i = 0; i < r.n; i++) {
       if (!r.ink[i]) continue;
@@ -378,21 +382,21 @@ export function createRenderer(out) {
     // ---- energy blade: a white-hot core along the sword with cyan light around it
     {
       const h = j.handN, sa = pose.sa ?? 0, dx = Math.cos(sa), dy = Math.sin(sa);
-      const x0 = SX(h[0] + dx * 4), y0 = SY(h[1] + dy * 4), x1 = SX(h[0] + dx * 28), y1 = SY(h[1] + dy * 28);
-      p.glowLine(x0, y0, x1, y1, 5, hex('#3fd8ff'), a.playing ? 0.8 : 0.5);
-      p.line(x0, y0, x1, y1, hex('#c8fbff'));
-      p.dot(x1, y1, hex('#ffffff'));
+      const x0 = SX(h[0] + dx * 4), y0 = SY(h[1] + dy * 4), x1 = SX(h[0] + dx * weapon.length), y1 = SY(h[1] + dy * weapon.length);
+      p.glowLine(x0, y0, x1, y1, weapon.blunt ? 6 : 5, hex(weapon.color), a.playing ? 0.8 : 0.5);
+      p.line(x0, y0, x1, y1, hex(weapon.core));
+      p.dot(x1, y1, hex(weapon.core));
     }
     // ---- spiky white hair swept back, a glowing visor, and a gold clasp holding the cape
     const hairFlow = speed * 2 + Math.sin(s.t * 6) * 0.5;
-    at('crown', -3, -2, 4, 2, hex('#f2f8ff'));
+    at('crown', -3, -2, 4, 2, hex(skin.hair ?? '#f2f8ff'));
     at('crown', -6 - hairFlow, -1, 4, 2, hex('#e4efff'));
     at('crown', -9 - hairFlow, 0, 3, 1, hex('#c6d8f5'));
     at('crown', -7 - hairFlow, 2, 3, 1, hex('#c6d8f5'));
     at('crown', 0, -3, 2, 1, hex('#ffffff'));
-    at('head', 0, -1, 4, 1, hex('#7af7ff'));
-    p.glow(SX(j.head[0] + 2), SY(j.head[1] - 1), 4, hex('#7af7ff'), 0.45);
-    at('neck', -2, 0, 3, 2, hex('#ffd84a'));
+    at('head', 0, -1, 4, 1, hex(skin.visor ?? '#7af7ff'));
+    p.glow(SX(j.head[0] + 2), SY(j.head[1] - 1), 4, hex(skin.visor ?? '#7af7ff'), 0.45);
+    at('neck', -2, 0, 3, 2, hex(skin.accent ?? '#ffd84a'));
     // gold pauldron on the near shoulder and a belt buckle: the hero's signature metal, nothing else wears gold
     at('shoulderN', -2, -2, 5, 2, hex('#ffd84a'));
     at('shoulderN', -2, 0, 5, 1, hex('#c48a28'));

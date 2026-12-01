@@ -52,6 +52,19 @@ const MOVES = {
 };
 export { MOVES };
 
+export const HERO_SKINS = Object.freeze({
+  nova: { id: "nova", name: "星辉剑士", tone: "hero", weapon: "arcblade", stance: "hero", cape: "#5a0f24", aura: "#2bb8ff", hair: "#f2f8ff", visor: "#7af7ff", accent: "#ffd84a" },
+  ronin: { id: "ronin", name: "月影浪客", tone: "ronin", weapon: "moonblade", stance: "duelist", cape: "#24164d", aura: "#a56cff", hair: "#c9b7ff", visor: "#d39bff", accent: "#e6c2ff" },
+  aegis: { id: "aegis", name: "曜金守卫", tone: "aegis", weapon: "sunhammer", stance: "brute", cape: "#62430b", aura: "#ffb52e", hair: "#ffe8a3", visor: "#ffd84a", accent: "#fff0a0" },
+});
+export const WEAPONS = Object.freeze({
+  arcblade: { id: "arcblade", name: "星弧刃", reach: 1, damage: 1, color: "#7af7ff", core: "#eaffff", length: 28, blunt: false },
+  moonblade: { id: "moonblade", name: "月蚀刃", reach: 1.12, damage: 0.92, color: "#d39bff", core: "#fff1ff", length: 31, blunt: false },
+  sunhammer: { id: "sunhammer", name: "曜金锤", reach: 0.92, damage: 1.28, color: "#ffd84a", core: "#fff8c2", length: 22, blunt: true },
+});
+const validSkin = (id) => HERO_SKINS[id] ? id : "nova";
+const validWeapon = (id) => WEAPONS[id] ? id : HERO_SKINS.nova.weapon;
+
 const KINDS = {
   grunt: { hp: 34, speed: 37, damage: 7, reach: 18, cd: 1.1, windup: 0.3, pal: "bone", hover: 0, weight: 0.55 },
   // In the side-scroller every baseline enemy has feet on the same platform. Wisp is visually magical, not a flying unit.
@@ -77,6 +90,8 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 export function createGame(opts = {}) {
   let random = rng(opts.seed ?? 1337);
+  const skinId = validSkin(opts.skinId);
+  const weaponId = validWeapon(opts.weaponId ?? HERO_SKINS[skinId].weapon);
   const g = {
     t: 0,
     seed: opts.seed ?? 1337,
@@ -94,6 +109,8 @@ export function createGame(opts = {}) {
     player: {
       x: W / 2,
       y: FLOOR,
+      skinId,
+      weaponId,
       facing: 1,
       hp: PLAYER.hp,
       maxHp: PLAYER.hp,
@@ -326,10 +343,12 @@ export function createGame(opts = {}) {
     const presses = p.stunT > 0 ? 0 : hasEdgeCount ? input.attackPressed : (input.attack && p.attackT <= 0 ? 1 : 0);
     if (p.stunT > 0) p.attackQueued = 0;
     const startMove = (name, step = 0) => {
-      const m = MOVES[name];
+      const base = MOVES[name];
+      const weapon = WEAPONS[p.weaponId] ?? WEAPONS.arcblade;
+      const m = { ...base, reach: base.reach * weapon.reach, dmg: Math.round(base.dmg * weapon.damage) };
       p.attackVariant = name; p.chainStep = step; p.attackDuration = m.dur; p.attackT = m.dur;
       p.attackCd = m.dur; p.hitDone = false; p.attackSeq++; p.attackQueued = Math.max(0, p.attackQueued - 1);
-      emit({ type: "slash", variant: name, step, x: p.x, y: p.y, z: p.z, dir: p.facing });
+      emit({ type: "slash", variant: name, step, skinId: p.skinId, weaponId: p.weaponId, x: p.x, y: p.y, z: p.z, dir: p.facing });
     };
     // hold J while standing still to charge; release fires the heavy cleave. A tap never charges.
     p.attackHeld = !!input.attack;
@@ -503,7 +522,7 @@ export function createGame(opts = {}) {
 
   function restart() {
     const seed = (g.seed * 7 + 13) >>> 0;
-    const fresh = createGame({ seed });
+    const fresh = createGame({ seed, skinId: g.player.skinId, weaponId: g.player.weaponId });
     Object.assign(g, fresh.state);
     random = rng(seed);
     return g;
@@ -514,5 +533,11 @@ export function createGame(opts = {}) {
   const b = spawn("wisp"); b.x = W * 0.26; b.facing = 1;
   g.spawnT = 1.2;
 
-  return { state: g, update, restart, PLAYER, KINDS };
+  function setLoadout(next = {}) {
+    g.player.skinId = validSkin(next.skinId ?? g.player.skinId);
+    // Changing a costume does not silently replace the user's equipped weapon.
+    g.player.weaponId = validWeapon(next.weaponId ?? g.player.weaponId);
+    return { skinId: g.player.skinId, weaponId: g.player.weaponId };
+  }
+  return { state: g, update, restart, setLoadout, PLAYER, KINDS, HERO_SKINS, WEAPONS };
 }

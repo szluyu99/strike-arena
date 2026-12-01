@@ -52,6 +52,18 @@ const easeIn = (u) => u * u * u;
 const FEET = { ffx: 8, ffy: -4, fbx: -8, fby: -4 };
 const stance = (o) => ({ ...STAND, ...FEET, ...o });
 
+export const WEAPONS = {
+  arcblade: { id: "arcblade", name: "星弧刃", color: "#7af7ff", core: "#eaffff", length: 28, glow: 0.85 },
+  moonblade: { id: "moonblade", name: "月蚀刃", color: "#d39bff", core: "#fff1ff", length: 31, glow: 0.78 },
+  sunhammer: { id: "sunhammer", name: "曜金锤", color: "#ffd84a", core: "#fff8c2", length: 22, glow: 0.72, blunt: true },
+};
+
+export const AVATARS = {
+  nova: { id: "nova", name: "星辉剑士", tone: "hero", weapon: "arcblade", cape: "#5a0f24", aura: "#2bb8ff", hair: "#f2f8ff", visor: "#7af7ff", accent: "#ffd84a", pose: { lean: 0, crouch: 0 } },
+  ronin: { id: "ronin", name: "月影浪客", tone: "ronin", weapon: "moonblade", cape: "#24164d", aura: "#a56cff", hair: "#c9b7ff", visor: "#d39bff", accent: "#e6c2ff", pose: { lean: -4, crouch: 2 } },
+  aegis: { id: "aegis", name: "曜金守卫", tone: "aegis", weapon: "sunhammer", cape: "#62430b", aura: "#ffb52e", hair: "#ffe8a3", visor: "#ffd84a", accent: "#fff0a0", pose: { lean: 3, crouch: 4 } },
+};
+
 export const STANCES = {
   duelist: {
     weapon: "sword",
@@ -288,6 +300,8 @@ export function fighterPixels(pose) {
 // ---- palettes. The rig shades in DUMMY_PAL's greys; each fighter gets its own table for the same tone keys.
 export const TONES = {
   hero: { k: "#05060c", J: "#0e1630", A: "#bfe6ff", B: "#5f8fd6", C: "#34539a", D: "#1f3166", E: "#ffd35a", F: "#c48a28", G: "#7a5418", m: "#7af7ff" },
+  ronin: { k: "#090611", J: "#1c1238", A: "#e8dcff", B: "#ad8ce6", C: "#704bb0", D: "#422a76", E: "#d39bff", F: "#8050bd", G: "#4a2a76", m: "#d39bff" },
+  aegis: { k: "#100b05", J: "#30200b", A: "#fff0b0", B: "#d6a83e", C: "#926b1c", D: "#59400f", E: "#ffd84a", F: "#c1861e", G: "#754d0e", m: "#ffd84a" },
   grunt: { k: "#0f0e12", J: "#24242a", A: "#d9dccc", B: "#a9ad9a", C: "#7d8270", D: "#565b4c", E: "#6b5a44", F: "#4e412f", G: "#352d20", m: "#ff5a50" },
   brute: { k: "#120c0a", J: "#33201c", A: "#e8c8a6", B: "#bc9070", C: "#8c6a52", D: "#5e4838", E: "#7a4a2a", F: "#5a341c", G: "#3c2212", m: "#ffb03a" },
   // Duelists read as quick, rust-red raiders rather than falling back to the hero palette.

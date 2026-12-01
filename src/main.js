@@ -1,6 +1,6 @@
 // Browser shell: canvas, input, the frame loop. Nothing game-specific lives here.
 
-import { createGame, W, H } from "./game.js";
+import { createGame, W, H, HERO_SKINS, WEAPONS } from "./game.js";
 import { createRenderer } from "./render.js";
 
 const canvas = document.getElementById("screen");
@@ -11,6 +11,7 @@ const image = ctx.createImageData(W, H);
 const out = image.data;
 
 const game = createGame({ seed: 1337 });
+let loadoutReadout = "星辉剑士 · 星弧刃";
 const renderer = createRenderer(out);
 
 const combatReadout = document.getElementById('combat-readout');
@@ -47,6 +48,22 @@ addEventListener("keydown", (e) => {
     paused = !paused;
     resetInput();
     pauseBanner.hidden = !paused;
+    return;
+  }
+  if (e.code === "Digit2" || e.code === "Digit3") {
+    const skinId = e.code === "Digit2" ? "ronin" : "aegis";
+    game.setLoadout({ skinId });
+    combatReadout.textContent = `${HERO_SKINS[skinId].name} · ${WEAPONS[game.state.player.weaponId].name}`;
+    loadoutReadout = combatReadout.textContent;
+    renderer.fx.length = 0;
+    return;
+  }
+  if (e.code === "Digit4" || e.code === "Digit5" || e.code === "Digit6") {
+    const weaponId = ({ Digit4: "arcblade", Digit5: "moonblade", Digit6: "sunhammer" })[e.code];
+    game.setLoadout({ weaponId });
+    combatReadout.textContent = `${HERO_SKINS[game.state.player.skinId].name} · ${WEAPONS[weaponId].name}`;
+    loadoutReadout = combatReadout.textContent;
+    renderer.fx.length = 0;
     return;
   }
   if (e.code === "KeyR") {
@@ -162,4 +179,4 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 // expose for the console / headless poking
-globalThis.__arena = { game, renderer, canvas };
+globalThis.__arena = { game, renderer, canvas, HERO_SKINS, WEAPONS, setSkin: (skinId) => game.setLoadout({ skinId }), setWeapon: (weaponId) => game.setLoadout({ weaponId }) };
