@@ -295,13 +295,13 @@ export function createRenderer(out) {
     const skin = HERO_SKINS[pl.skinId] ?? HERO_SKINS.nova;
     const weapon = WEAPONS[pl.weaponId] ?? WEAPONS.arcblade;
     const skinTone = toneMap(skin.tone);
-    const heroStance = STANCES[skin.stance ?? "hero"] ?? STANCES.hero;
+    const heroStance = { ...STANCES[skin.stance], weapon: weapon.blunt ? "hammer" : "sword", two: weapon.blunt };
     const a = animOf("player", 1);
     // the dash drops after-images: light, not paint, so they brighten the floor instead of muddying it
     for (const tr of s.trails) {
       const k = (tr.t / 0.18) * 0.45;
       if (k <= 0.02) continue;
-      const q = fighterPixels(fighterPose(STANCES.hero, { spd: 0, phase: 0, dash: 1, t: 0 }));
+      const q = fighterPixels(fighterPose(heroStance, { spd: 0, phase: 0, dash: 1, t: 0 }));
       for (let i = 0; i < q.n; i++) {
         const px = Math.round(tr.x) + (tr.facing < 0 ? -q.xs[i] - 1 : q.xs[i]), py = Math.round(tr.y) + q.ys[i];
         if (px < 0 || py < 0 || px >= W || py >= H) continue;
@@ -346,7 +346,7 @@ export function createRenderer(out) {
     // ---- the cape: a long crimson cloak from the shoulders, trailing behind with speed and fluttering.
     // It is drawn before the body, so the body always sits in front of it.
     {
-      const top = j.neck, L = 25, back = 3 + speed * 13 + Math.max(0, pl.vz / 30), rise = speed * 6 + Math.max(0, -pl.vz / 40);
+      const top = j.neck, L = skin.id === "aegis" ? 12 : 25, back = 3 + speed * 13 + Math.max(0, pl.vz / 30), rise = speed * 6 + Math.max(0, -pl.vz / 40);
       const left = [], right = [];
       for (let i = 0; i <= 10; i++) {
         const u = i / 10, wave = Math.sin(s.t * 7 - u * 5) * 1.6 * u * (0.5 + speed);
@@ -405,6 +405,18 @@ export function createRenderer(out) {
     for (let i = 0; i < 4; i++) {
       const u = (s.t * 0.6 + i * 0.25) % 1, mx = SX(Math.sin(i * 2.4 + s.t) * 10), my = SY(-4 - u * 34);
       p.add(mx, my, hex('#7ae0ff'), 0.6 * Math.sin(u * Math.PI));
+    }
+    // Costume silhouettes are anchored to bones, not to a particular hand or weapon.
+    const piece = (joint, points, color) => p.poly(points.map(([x,y]) => [SX(j[joint][0]+x), SY(j[joint][1]+y)]), hex(color));
+    if (skin.id === 'ronin') {
+      piece('crown', [[-16,2],[-2,-8],[3,-7],[14,1],[5,3],[-12,4]], '#685070');
+      piece('crown', [[-16,2],[14,0],[12,2],[-13,4]], '#e4c4ae');
+      at('head', -3, 0, 8, 3, hex('#33263e'));
+      piece('pelvis', [[-5,-4],[4,-3],[9,9],[2,8],[-3,12],[-10,8]], '#775889');
+    } else if (skin.id === 'aegis') {
+      piece('head', [[-6,-6],[-10,-13],[-9,-4],[-5,1],[4,3],[6,-3],[8,-12],[3,-7]], '#ae792a');
+      at('head', -3,-2,8,2,hex('#fff1a9'));
+      for(const joint of ['shoulderN','shoulderF']) piece(joint,[[-7,-3],[-4,-7],[4,-6],[8,-2],[6,3],[-7,2]], '#c39141');
     }
     if (lift > 2) {
       const ring = Math.max(3, Math.round(9 - lift * 0.018));

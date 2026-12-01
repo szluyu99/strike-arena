@@ -52,18 +52,6 @@ const easeIn = (u) => u * u * u;
 const FEET = { ffx: 8, ffy: -4, fbx: -8, fby: -4 };
 const stance = (o) => ({ ...STAND, ...FEET, ...o });
 
-export const WEAPONS = {
-  arcblade: { id: "arcblade", name: "星弧刃", color: "#7af7ff", core: "#eaffff", length: 28, glow: 0.85 },
-  moonblade: { id: "moonblade", name: "月蚀刃", color: "#d39bff", core: "#fff1ff", length: 31, glow: 0.78 },
-  sunhammer: { id: "sunhammer", name: "曜金锤", color: "#ffd84a", core: "#fff8c2", length: 22, glow: 0.72, blunt: true },
-};
-
-export const AVATARS = {
-  nova: { id: "nova", name: "星辉剑士", tone: "hero", weapon: "arcblade", cape: "#5a0f24", aura: "#2bb8ff", hair: "#f2f8ff", visor: "#7af7ff", accent: "#ffd84a", pose: { lean: 0, crouch: 0 } },
-  ronin: { id: "ronin", name: "月影浪客", tone: "ronin", weapon: "moonblade", cape: "#24164d", aura: "#a56cff", hair: "#c9b7ff", visor: "#d39bff", accent: "#e6c2ff", pose: { lean: -4, crouch: 2 } },
-  aegis: { id: "aegis", name: "曜金守卫", tone: "aegis", weapon: "sunhammer", cape: "#62430b", aura: "#ffb52e", hair: "#ffe8a3", visor: "#ffd84a", accent: "#fff0a0", pose: { lean: 3, crouch: 4 } },
-};
-
 export const STANCES = {
   duelist: {
     weapon: "sword",

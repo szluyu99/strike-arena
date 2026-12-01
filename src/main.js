@@ -50,8 +50,8 @@ addEventListener("keydown", (e) => {
     pauseBanner.hidden = !paused;
     return;
   }
-  if (e.code === "Digit2" || e.code === "Digit3") {
-    const skinId = e.code === "Digit2" ? "ronin" : "aegis";
+  if (e.code === "Digit0" || e.code === "Digit2" || e.code === "Digit3") {
+    const skinId = e.code === "Digit0" ? "nova" : e.code === "Digit2" ? "ronin" : "aegis";
     game.setLoadout({ skinId });
     combatReadout.textContent = `${HERO_SKINS[skinId].name} · ${WEAPONS[game.state.player.weaponId].name}`;
     loadoutReadout = combatReadout.textContent;
